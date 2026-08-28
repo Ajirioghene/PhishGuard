@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="PhishGuard phishing and social engineering detection platform"
+    >
+
+    <title>
+        PhishGuard | Threat Detection
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='CSS/style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+    <!-- =================================================
+         HEADER
+    ================================================== -->
+
+    <header class="site-header">
+
+        <div class="header-container">
+
+            <div class="logo">
+
+                <span class="logo-icon">
+                    🛡️
+                </span>
+
+                <span>
+                    PhishGuard
+                </span>
+
+            </div>
+
+
+            <nav class="main-nav">
+
+                <a href="#analyzer">
+                    Analyzer
+                </a>
+
+                <a href="#dashboard">
+                    Dashboard
+                </a>
+
+                <a href="#history">
+                    History
+                </a>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- =================================================
+         MAIN
+    ================================================== -->
+
+    <main class="main-container">
+
+
+        <!-- =============================================
+             HERO
+        ============================================== -->
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <span class="hero-badge">
+                    🛡️ CYBERSECURITY THREAT DETECTION
+                </span>
+
+                <h1>
+                    Detect Phishing.
+                    <br>
+                    Stop Social Engineering.
+                </h1>
+
+                <p>
+                    Analyze suspicious emails, messages and
+                    URLs for phishing indicators before they
+                    become a security incident.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             ANALYZER
+        ============================================== -->
+
+        <section
+            id="analyzer"
+            class="analyzer-section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    THREAT ANALYZER
+                </span>
+
+                <h2>
+                    Analyze Suspicious Content
+                </h2>
+
+                <p>
+                    Select what you want to investigate
+                    and provide the available information.
+                </p>
+
+            </div>
+
+
+            <div class="analyzer-card">
+
+
+                <!-- =====================================
+                     ANALYSIS TYPE
+                ====================================== -->
+
+                <div class="form-group">
+
+                    <label for="analysisType">
+                        Analysis Type
+                    </label>
+
+                    <select
+                        id="analysisType"
+                        class="form-control"
+                    >
+
+                        <option value="email">
+                            Email Analysis
+                        </option>
+
+                        <option value="url">
+                            URL Analysis
+                        </option>
+
+                        <option value="message">
+                            Message Analysis
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- =====================================
+                     EMAIL INFORMATION
+                ====================================== -->
+
+                <div
+                    id="emailFields"
+                    class="email-fields"
+                >
+
+                    <div class="form-row">
+
+
+                        <div class="form-group">
+
+                            <label for="sender">
+                                Sender Email
+                            </label>
+
+                            <input
+                                type="email"
+                                id="sender"
+                                class="form-control"
+                                placeholder="sender@example.com"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="replyTo">
+                                Reply-To Email
+                            </label>
+
+                            <input
+                                type="email"
+                                id="replyTo"
+                                class="form-control"
+                                placeholder="reply@example.com"
+                            >
+
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="subject">
+                            Email Subject
+                        </label>
+
+                        <input
+                            type="text"
+                            id="subject"
+                            class="form-control"
+                            placeholder="Enter the email subject"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     URL INPUT
+                ====================================== -->
+
+                <div
+                    id="urlFields"
+                    class="url-fields"
+                    style="display: none;"
+                >
+
+                    <div class="form-group">
+
+                        <label for="urlInput">
+                            Suspicious URL
+                        </label>
+
+                        <input
+                            type="text"
+                            id="urlInput"
+                            class="form-control"
+                            placeholder="https://example.com"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- =====================================
+                     MESSAGE CONTENT
+                ====================================== -->
+
+                <div class="form-group">
+
+                    <label for="content">
+                        Content to Analyze
+                    </label>
+
+                    <textarea
+                        id="content"
+                        class="form-control content-input"
+                        rows="9"
+                        placeholder="Paste the suspicious email, message, or URL here..."
+                    ></textarea>
+
+                    <small>
+                        Do not enter real passwords,
+                        OTPs, credit card numbers, or other
+                        sensitive information.
+                    </small>
+
+                </div>
+
+
+                <!-- =====================================
+                     ANALYZE BUTTON
+                ====================================== -->
+
+                <button
+                    id="analyzeBtn"
+                    class="analyze-button"
+                    type="button"
+                >
+
+                    🔍 Analyze Threat
+
+                </button>
+
+
+                <!-- =====================================
+                     RESULT
+                ====================================== -->
+
+                <div
+                    id="result"
+                    class="result-container"
+                >
+
+                    <div class="result-placeholder">
+
+                        <div class="placeholder-icon">
+                            🛡️
+                        </div>
+
+                        <h3>
+                            Ready for Analysis
+                        </h3>
+
+                        <p>
+                            Submit suspicious content to
+                            begin the security analysis.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             DASHBOARD
+        ============================================== -->
+
+        <section
+            id="dashboard"
+            class="dashboard-section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    SECURITY DASHBOARD
+                </span>
+
+                <h2>
+                    Threat Overview
+                </h2>
+
+                <p>
+                    Overview of your recent security
+                    analysis activity.
+                </p>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+
+                <div class="stat-card">
+
+                    <span class="stat-icon">
+                        🔎
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Total Scans
+                        </span>
+
+                        <strong id="totalScans">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-icon">
+                        🔴
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            High Risk
+                        </span>
+
+                        <strong id="highRisk">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-icon">
+                        🚨
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Critical Risk
+                        </span>
+
+                        <strong id="criticalRisk">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-icon">
+                        🟢
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Low Risk
+                        </span>
+
+                        <strong id="lowRisk">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span class="stat-icon">
+                        📊
+                    </span>
+
+                    <div>
+
+                        <span class="stat-label">
+                            Average Risk
+                        </span>
+
+                        <strong id="averageRisk">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================
+             HISTORY
+        ============================================== -->
+
+        <section
+            id="history"
+            class="history-section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    SCAN HISTORY
+                </span>
+
+                <h2>
+                    Recent Analyses
+                </h2>
+
+                <p>
+                    Your most recent threat analysis results.
+                </p>
+
+            </div>
+
+
+            <div
+                id="scanHistory"
+                class="scan-history"
+            >
+
+                <p class="empty-history">
+                    No scans recorded yet.
+                </p>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- =================================================
+         FOOTER
+    ================================================== -->
+
+    <footer class="site-footer">
+
+        <p>
+            © 2026 PhishGuard. Cybersecurity threat
+            detection and awareness platform.
+        </p>
+
+        <p class="footer-warning">
+            This tool provides automated indicators and
+            does not guarantee that content is safe.
+        </p>
+
+    </footer>
+
+
+    <!-- =================================================
+         JAVASCRIPT
+    ================================================== -->
+
+    <script
+        src="{{ url_for('static', filename='JS/script.js') }}"
+    ></script>
+
+
+    <!-- =================================================
+         ANALYSIS TYPE SWITCHING
+    ================================================== -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const analysisType =
+                    document.getElementById(
+                        "analysisType"
+                    );
+
+                const emailFields =
+                    document.getElementById(
+                        "emailFields"
+                    );
+
+                const urlFields =
+                    document.getElementById(
+                        "urlFields"
+                    );
+
+                const content =
+                    document.getElementById(
+                        "content"
+                    );
+
+                if (!analysisType) {
+                    return;
+                }
+
+
+                function updateAnalysisMode() {
+
+                    const type =
+                        analysisType.value;
+
+
+                    if (type === "email") {
+
+                        emailFields.style.display =
+                            "block";
+
+                        urlFields.style.display =
+                            "none";
+
+                        content.placeholder =
+                            "Paste the suspicious email content here...";
+
+                    }
+
+                    else if (type === "url") {
+
+                        emailFields.style.display =
+                            "none";
+
+                        urlFields.style.display =
+                            "block";
+
+                        content.placeholder =
+                            "Paste the suspicious URL here...";
+
+                    }
+
+                    else {
+
+                        emailFields.style.display =
+                            "none";
+
+                        urlFields.style.display =
+                            "none";
+
+                        content.placeholder =
+                            "Paste the suspicious message here...";
+
+                    }
+
+                }
+
+
+                analysisType.addEventListener(
+                    "change",
+                    updateAnalysisMode
+                );
+
+
+                updateAnalysisMode();
+
+            }
+
+        );
+
+    </script>
+
+
+</body>
+
+</html>
