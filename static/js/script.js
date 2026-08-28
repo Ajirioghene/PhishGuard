@@ -84,7 +84,7 @@ function updateAnalysisForm() {
     );
 
     const emailBody = getElement(
-        "emailBody"
+        "content"
     );
 
 
@@ -163,7 +163,7 @@ function collectAnalysisData() {
 
 
         const content = getFirstAvailableValue([
-            "content"
+            "content",
             "emailBody",
             "emailContent",
             "messageBody"
@@ -824,6 +824,7 @@ function clearAnalysisForm() {
         "replyTo",
         "emailReplyTo",
         "emailSubject",
+        "content",
         "subject",
         "emailBody",
         "emailContent",
