@@ -163,6 +163,7 @@ function collectAnalysisData() {
 
 
         const content = getFirstAvailableValue([
+            "content"
             "emailBody",
             "emailContent",
             "messageBody"
