@@ -10,9 +10,7 @@ import sqlite3
 
 from datetime import datetime
 
-from urllib.parse import (
-    urlparse
-)
+from urllib.parse import urlparse
 
 
 # =========================================================
@@ -21,8 +19,6 @@ from urllib.parse import (
 
 app = Flask(__name__)
 
-# Limit incoming request bodies to 1 MB.
-# This helps prevent unnecessarily large submissions.
 app.config["MAX_CONTENT_LENGTH"] = 1 * 1024 * 1024
 
 DATABASE = "phishguard.db"
@@ -56,9 +52,7 @@ def add_security_headers(response):
 
 def get_db_connection():
 
-    connection = sqlite3.connect(
-        DATABASE
-    )
+    connection = sqlite3.connect(DATABASE)
 
     connection.row_factory = sqlite3.Row
 
@@ -95,115 +89,106 @@ def initialize_database():
 # DETECTION DATA
 # =========================================================
 
-SUSPICIOUS_PHRASES = [
-    "urgent",
+URGENCY_PHRASES = [
     "act now",
     "immediately",
-    "verify your account",
-    "verify your identity",
-    "account suspended",
-    "account locked",
-    "click here",
-    "confirm your account",
-    "security alert",
-    "unauthorized activity",
-    "winner",
-    "you have won",
-    "claim your prize",
-    "send money",
-    "payment required",
-    "gift card",
-    "limited time",
-    "final warning",
-    "your access will be revoked"
-]
-
-
-CREDENTIAL_WORDS = [
-    "username",
-    "password",
-    "pin",
-    "otp",
-    "verification code",
-    "security code",
-    "login details",
-    "login credentials",
-    "sign in",
-    "passcode"
-]
-
-
-FINANCIAL_WORDS = [
-    "bank account",
-    "credit card",
-    "debit card",
-    "account number",
-    "transfer",
-    "payment",
-    "money",
-    "invoice",
-    "refund",
-    "bitcoin",
-    "crypto",
-    "wallet"
-]
-
-
-URGENCY_WORDS = [
-    "urgent",
-    "immediately",
-    "right now",
+    "urgent action required",
     "within 24 hours",
-    "act now",
+    "within 48 hours",
+    "expires today",
     "last chance",
     "final warning",
-    "expires today",
-    "deadline",
+    "respond immediately",
     "as soon as possible"
 ]
 
 
-IMPERSONATION_WORDS = [
-    "admin",
-    "administrator",
-    "support team",
-    "security team",
-    "customer service",
-    "ceo",
-    "manager",
-    "bank",
-    "microsoft",
-    "google",
-    "paypal",
-    "amazon",
-    "apple",
-    "netflix"
-]
-
-
-THREAT_WORDS = [
-    "suspended",
-    "blocked",
-    "locked",
-    "terminated",
-    "disabled",
-    "closed",
+THREAT_PHRASES = [
+    "account suspended",
+    "account locked",
+    "account disabled",
+    "access will be revoked",
+    "your account will be closed",
     "legal action",
-    "penalty",
-    "arrest",
-    "fine"
+    "your account has been blocked",
+    "avoid suspension",
+    "avoid account closure"
 ]
 
 
-REWARD_WORDS = [
-    "winner",
-    "won",
-    "prize",
-    "reward",
-    "bonus",
-    "lottery",
-    "free money",
-    "claim"
+CREDENTIAL_PHRASES = [
+    "enter your password",
+    "provide your password",
+    "confirm your password",
+    "verify your password",
+    "submit your password",
+    "enter your username and password",
+    "login credentials",
+    "provide your login details",
+    "verify your login details",
+    "enter your otp",
+    "provide your otp",
+    "verification code"
+]
+
+
+SENSITIVE_INFORMATION_PHRASES = [
+    "bank account number",
+    "credit card number",
+    "debit card number",
+    "social security number",
+    "personal banking information",
+    "security code",
+    "card details"
+]
+
+
+REWARD_PHRASES = [
+    "you have won",
+    "claim your prize",
+    "claim your reward",
+    "congratulations you won",
+    "lottery winner",
+    "free money"
+]
+
+
+SUSPICIOUS_URL_WORDS = [
+    "login",
+    "verify",
+    "secure",
+    "account",
+    "update",
+    "password",
+    "confirm",
+    "signin",
+    "credential",
+    "authenticate"
+]
+
+
+SUSPICIOUS_DOMAIN_WORDS = [
+    "-login",
+    "-secure",
+    "-security",
+    "-verify",
+    "-account",
+    "-support",
+    "-update",
+    "-signin",
+    "-password"
+]
+
+
+URL_SHORTENERS = [
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "is.gd",
+    "buff.ly",
+    "cutt.ly",
+    "shorturl.at"
 ]
 
 
@@ -215,12 +200,15 @@ KNOWN_BRANDS = {
 
     "microsoft": [
         "microsoft.com",
-        "microsoftonline.com"
+        "microsoftonline.com",
+        "office.com",
+        "live.com"
     ],
 
     "google": [
         "google.com",
-        "googleusercontent.com"
+        "googleusercontent.com",
+        "gmail.com"
     ],
 
     "amazon": [
@@ -228,7 +216,8 @@ KNOWN_BRANDS = {
     ],
 
     "apple": [
-        "apple.com"
+        "apple.com",
+        "icloud.com"
     ],
 
     "facebook": [
@@ -272,16 +261,14 @@ LOOKALIKE_PATTERNS = {
 }
 
 
-SUSPICIOUS_DOMAIN_WORDS = [
-    "-login",
-    "-secure",
-    "-security",
-    "-verify",
-    "-account",
-    "-support",
-    "-update",
-    "-signin",
-    "-password"
+FREE_EMAIL_DOMAINS = [
+    "gmail.com",
+    "yahoo.com",
+    "outlook.com",
+    "hotmail.com",
+    "proton.me",
+    "protonmail.com",
+    "icloud.com"
 ]
 
 
@@ -289,22 +276,17 @@ SUSPICIOUS_DOMAIN_WORDS = [
 # GENERAL HELPERS
 # =========================================================
 
-def find_matches(
-    text,
-    word_list
-):
+def find_matches(text, phrases):
 
     matches = []
 
     text_lower = text.lower()
 
-    for word in word_list:
+    for phrase in phrases:
 
-        if word.lower() in text_lower:
+        if phrase.lower() in text_lower:
 
-            matches.append(
-                word
-            )
+            matches.append(phrase)
 
     return matches
 
@@ -312,9 +294,16 @@ def find_matches(
 def extract_urls(text):
 
     return re.findall(
-        r"https?://[^\s]+|www\.[^\s]+",
+        r"https?://[^\s<>()]+|www\.[^\s<>()]+",
         text,
         re.IGNORECASE
+    )
+
+
+def clean_url(url):
+
+    return url.rstrip(
+        ".,!?;:)]}>\"'"
     )
 
 
@@ -324,16 +313,61 @@ def get_domain(email):
 
         return ""
 
-    return email.split(
-        "@"
-    )[-1].lower().strip()
+    return email.split("@")[-1].lower().strip()
 
 
-def clean_url(url):
+def normalize_domain(domain):
 
-    return url.rstrip(
-        ".,!?;:)]}>"
+    domain = domain.lower().strip()
+
+    if domain.startswith("www."):
+
+        domain = domain[4:]
+
+    return domain
+
+
+def is_ip_address(domain):
+
+    return bool(
+        re.fullmatch(
+            r"\d{1,3}(\.\d{1,3}){3}",
+            domain
+        )
     )
+
+
+def is_official_domain(domain, official_domains):
+
+    domain = normalize_domain(domain)
+
+    for official in official_domains:
+
+        if (
+            domain == official
+            or domain.endswith("." + official)
+        ):
+
+            return True
+
+    return False
+
+
+def remove_duplicate_findings(findings):
+
+    unique_findings = []
+
+    seen = set()
+
+    for finding in findings:
+
+        if finding not in seen:
+
+            unique_findings.append(finding)
+
+            seen.add(finding)
+
+    return unique_findings
 
 
 # =========================================================
@@ -346,83 +380,79 @@ def analyze_domain(domain):
 
     findings = []
 
-    domain = domain.lower().strip()
-
+    domain = normalize_domain(domain)
 
     if not domain:
 
         return score, findings
 
 
-    if domain.startswith("www."):
-
-        domain = domain[4:]
-
-
     # -----------------------------------------------------
-    # Lookalike domains
+    # Lookalike domain detection
     # -----------------------------------------------------
 
-    for suspicious, legitimate in (
-        LOOKALIKE_PATTERNS.items()
-    ):
+    for suspicious, legitimate in LOOKALIKE_PATTERNS.items():
 
         if suspicious in domain:
 
-            score += 30
+            score += 35
 
             findings.append(
                 f"Possible lookalike domain detected: "
-                f"'{suspicious}' resembles "
-                f"'{legitimate}'."
+                f"'{suspicious}' resembles '{legitimate}'."
             )
 
+            break
+
 
     # -----------------------------------------------------
-    # Brand impersonation
+    # Brand impersonation detection
     # -----------------------------------------------------
 
-    for brand, official_domains in (
-        KNOWN_BRANDS.items()
-    ):
+    for brand, official_domains in KNOWN_BRANDS.items():
 
         if brand in domain:
 
-            if domain not in official_domains:
+            if not is_official_domain(
+                domain,
+                official_domains
+            ):
 
-                score += 20
+                score += 25
 
                 findings.append(
-                    f"Domain contains the brand name "
-                    f"'{brand}' but does not match a "
-                    f"known official domain."
+                    f"Possible brand impersonation: "
+                    f"'{brand}' appears in a domain "
+                    f"that is not recognized as official."
                 )
 
             break
 
 
     # -----------------------------------------------------
-    # Suspicious domain patterns
+    # Suspicious domain keywords
     # -----------------------------------------------------
 
-    for pattern in (
-        SUSPICIOUS_DOMAIN_WORDS
-    ):
+    suspicious_pattern_found = False
+
+    for pattern in SUSPICIOUS_DOMAIN_WORDS:
 
         if pattern in domain:
 
             score += 8
 
             findings.append(
-                f"Domain contains suspicious pattern: "
-                f"'{pattern}'."
+                f"Domain contains a suspicious "
+                f"pattern: '{pattern}'."
             )
+
+            suspicious_pattern_found = True
 
             break
 
 
     # -----------------------------------------------------
-    # Too many hyphens
+    # Excessive hyphens
     # -----------------------------------------------------
 
     if domain.count("-") >= 3:
@@ -436,40 +466,50 @@ def analyze_domain(domain):
 
 
     # -----------------------------------------------------
-    # Multiple subdomains
+    # Excessive subdomains
     # -----------------------------------------------------
 
     parts = domain.split(".")
 
-    if len(parts) >= 4:
+    if len(parts) >= 5:
 
-        score += 10
+        score += 12
 
         findings.append(
-            "Domain contains multiple "
-            "subdomain levels."
+            "Domain contains an unusually large "
+            "number of subdomain levels."
+        )
+
+    elif len(parts) == 4:
+
+        score += 6
+
+        findings.append(
+            "Domain contains multiple subdomain levels."
         )
 
 
     # -----------------------------------------------------
-    # Suspicious numeric characters
+    # Excessive numbers
     # -----------------------------------------------------
 
-    digits = sum(
+    digit_count = sum(
         character.isdigit()
         for character in domain
     )
 
+    if digit_count >= 4:
 
-    if digits >= 3:
-
-        score += 8
+        score += 10
 
         findings.append(
             "Domain contains an unusual number "
             "of numeric characters."
         )
 
+
+    # Prevent one domain from dominating the score
+    score = min(score, 55)
 
     return score, findings
 
@@ -480,46 +520,46 @@ def analyze_domain(domain):
 
 def analyze_urls(urls):
 
-    score = 0
+    total_score = 0
 
     findings = []
+
+    analyzed_domains = set()
 
 
     for original_url in urls:
 
-        url = clean_url(
-            original_url
-        )
+        url = clean_url(original_url)
 
 
-        parsed_url = urlparse(
-            url
-            if url.startswith(
-                (
-                    "http://",
-                    "https://"
-                )
+        if not url.startswith(
+            ("http://", "https://")
+        ):
+
+            parsed_url = urlparse(
+                "http://" + url
             )
-            else "http://" + url
-        )
+
+        else:
+
+            parsed_url = urlparse(url)
 
 
-        domain = parsed_url.netloc.lower()
+        domain = parsed_url.hostname or ""
 
-        domain = domain.split(
-            ":"
-        )[0]
+        domain = normalize_domain(domain)
+
+
+        url_score = 0
 
 
         # -------------------------------------------------
         # HTTP instead of HTTPS
         # -------------------------------------------------
 
-        if url.lower().startswith(
-            "http://"
-        ):
+        if parsed_url.scheme == "http":
 
-            score += 10
+            url_score += 5
 
             findings.append(
                 "URL uses HTTP instead of HTTPS."
@@ -527,86 +567,119 @@ def analyze_urls(urls):
 
 
         # -------------------------------------------------
-        # IP address instead of domain
+        # IP address instead of normal domain
         # -------------------------------------------------
 
-        if re.match(
-            r"^\d{1,3}(\.\d{1,3}){3}$",
-            domain
-        ):
+        if is_ip_address(domain):
 
-            score += 20
+            url_score += 25
 
             findings.append(
                 "URL uses an IP address instead "
-                "of a normal domain: "
-                f"{domain}"
+                "of a normal domain name."
             )
 
 
         # -------------------------------------------------
-        # @ symbol
+        # URL shortening service
+        # -------------------------------------------------
+
+        if domain in URL_SHORTENERS:
+
+            url_score += 12
+
+            findings.append(
+                "URL uses a shortening service, "
+                "which hides the final destination."
+            )
+
+
+        # -------------------------------------------------
+        # @ symbol trick
         # -------------------------------------------------
 
         if "@" in url:
 
-            score += 15
+            url_score += 15
 
             findings.append(
                 "URL contains '@', which can be "
-                "used to disguise the destination."
+                "used to disguise the real destination."
             )
 
 
         # -------------------------------------------------
-        # Suspicious URL keywords
+        # Suspicious keywords in URL path
         # -------------------------------------------------
 
-        suspicious_url_words = [
-            "login",
-            "verify",
-            "secure",
-            "account",
-            "update",
-            "password",
-            "confirm",
-            "signin",
-            "credential",
-            "payment"
-        ]
+        url_lower = url.lower()
+
+        keyword_matches = find_matches(
+            url_lower,
+            SUSPICIOUS_URL_WORDS
+        )
+
+        if len(keyword_matches) >= 3:
+
+            url_score += 12
+
+            findings.append(
+                "URL contains multiple keywords "
+                "commonly associated with login "
+                "or account verification pages."
+            )
+
+        elif len(keyword_matches) >= 1:
+
+            url_score += 4
+
+            findings.append(
+                f"URL contains a sensitive keyword: "
+                f"'{keyword_matches[0]}'."
+            )
 
 
-        for word in suspicious_url_words:
+        # -------------------------------------------------
+        # Very long URL
+        # -------------------------------------------------
 
-            if word in url.lower():
+        if len(url) > 150:
 
-                score += 5
+            url_score += 8
 
-                findings.append(
-                    f"URL contains suspicious "
-                    f"keyword: '{word}'."
-                )
-
-                break
+            findings.append(
+                "URL is unusually long, which can "
+                "be used to hide suspicious content."
+            )
 
 
         # -------------------------------------------------
         # Domain analysis
         # -------------------------------------------------
 
-        domain_score, domain_findings = (
-            analyze_domain(domain)
-        )
+        if domain and domain not in analyzed_domains:
+
+            domain_score, domain_findings = (
+                analyze_domain(domain)
+            )
+
+            url_score += domain_score
+
+            findings.extend(domain_findings)
+
+            analyzed_domains.add(domain)
 
 
-        score += domain_score
+        # Prevent one URL from creating an extreme score
+        url_score = min(url_score, 70)
 
-        findings.extend(
-            domain_findings
-        )
+        total_score += url_score
 
 
-    return score, findings
+    # Multiple URLs should not endlessly inflate score
+    total_score = min(total_score, 80)
+
+    return total_score, findings
 
 
 # =========================================================
@@ -648,65 +721,35 @@ def analyze_email_headers(
 
         else:
 
-            sender_domain = get_domain(
-                sender
-            )
+            sender_domain = get_domain(sender)
 
 
-            free_email_domains = [
-                "gmail.com",
-                "yahoo.com",
-                "outlook.com",
-                "hotmail.com",
-                "proton.me"
-            ]
+            # Check organization impersonation through
+            # consumer email providers
+            for brand in KNOWN_BRANDS:
 
+                if brand in sender:
 
-            organization_names = [
-                "bank",
-                "paypal",
-                "microsoft",
-                "google",
-                "amazon",
-                "apple",
-                "security",
-                "support"
-            ]
+                    if sender_domain in FREE_EMAIL_DOMAINS:
 
+                        score += 20
 
-            sender_claims_organization = any(
-                word in sender
-                for word in organization_names
-            )
+                        findings.append(
+                            "Sender appears to claim association "
+                            f"with '{brand}' while using a "
+                            "consumer email provider."
+                        )
 
-
-            if (
-                sender_claims_organization
-                and sender_domain
-                in free_email_domains
-            ):
-
-                score += 20
-
-                findings.append(
-                    "Sender appears to impersonate "
-                    "an organization using a "
-                    "consumer email provider."
-                )
+                    break
 
 
             domain_score, domain_findings = (
-                analyze_domain(
-                    sender_domain
-                )
+                analyze_domain(sender_domain)
             )
-
 
             score += domain_score
 
-            findings.extend(
-                domain_findings
-            )
+            findings.extend(domain_findings)
 
 
     # -----------------------------------------------------
@@ -715,13 +758,9 @@ def analyze_email_headers(
 
     if sender and reply_to:
 
-        sender_domain = get_domain(
-            sender
-        )
+        sender_domain = get_domain(sender)
 
-        reply_domain = get_domain(
-            reply_to
-        )
+        reply_domain = get_domain(reply_to)
 
 
         if (
@@ -733,59 +772,38 @@ def analyze_email_headers(
             score += 25
 
             findings.append(
-                "Sender and Reply-To domains "
-                "do not match."
+                "Sender and Reply-To domains do not match."
             )
 
 
     # -----------------------------------------------------
-    # Subject analysis
+    # Suspicious subject pressure
     # -----------------------------------------------------
 
     subject_lower = subject.lower()
 
-
-    subject_matches = find_matches(
-        subject_lower,
-        SUSPICIOUS_PHRASES
-    )
-
-
-    for phrase in subject_matches:
-
-        score += 5
-
-        findings.append(
-            "Suspicious phrase detected in "
-            f"subject: '{phrase}'."
-        )
-
-
     urgency_matches = find_matches(
         subject_lower,
-        URGENCY_WORDS
+        URGENCY_PHRASES
     )
-
-
-    for word in urgency_matches:
-
-        score += 5
-
-        findings.append(
-            "Urgency detected in subject: "
-            f"'{word}'."
-        )
-
 
     threat_matches = find_matches(
         subject_lower,
-        THREAT_WORDS
+        THREAT_PHRASES
     )
+
+    if urgency_matches:
+
+        score += 5
+
+        findings.append(
+            "Urgency language detected in the subject."
+        )
 
 
     if threat_matches:
 
-        score += 10
+        score += 8
 
         findings.append(
             "Threatening or account-pressure "
@@ -793,7 +811,12 @@ def analyze_email_headers(
         )
 
 
+    # Header score cap
+    score = min(score, 60)
+
     return score, findings
+
+
 # =========================================================
 # EMAIL BODY ANALYSIS
 # =========================================================
@@ -808,142 +831,104 @@ def analyze_email_body(content):
 
 
     # -----------------------------------------------------
-    # Suspicious phrases
-    # -----------------------------------------------------
-
-    phrase_matches = find_matches(
-        text,
-        SUSPICIOUS_PHRASES
-    )
-
-
-    for phrase in phrase_matches:
-
-        score += 6
-
-        findings.append(
-            f"Suspicious phrase detected: "
-            f"'{phrase}'."
-        )
-
-
-    # -----------------------------------------------------
-    # Credential requests
-    # -----------------------------------------------------
-
-    credential_matches = find_matches(
-        text,
-        CREDENTIAL_WORDS
-    )
-
-
-    for word in credential_matches:
-
-        score += 8
-
-        findings.append(
-            f"Possible credential request detected: "
-            f"'{word}'."
-        )
-
-
-    # -----------------------------------------------------
-    # Financial requests
-    # -----------------------------------------------------
-
-    financial_matches = find_matches(
-        text,
-        FINANCIAL_WORDS
-    )
-
-
-    for word in financial_matches:
-
-        score += 5
-
-        findings.append(
-            f"Financial-related language detected: "
-            f"'{word}'."
-        )
-
-
-    # -----------------------------------------------------
-    # Urgency
+    # Urgency analysis
     # -----------------------------------------------------
 
     urgency_matches = find_matches(
         text,
-        URGENCY_WORDS
+        URGENCY_PHRASES
     )
 
+    if len(urgency_matches) >= 2:
 
-    for word in urgency_matches:
+        score += 10
+
+        findings.append(
+            "Multiple urgency phrases were detected."
+        )
+
+    elif urgency_matches:
 
         score += 5
 
         findings.append(
-            f"Urgency language detected: "
-            f"'{word}'."
+            "Urgency language detected."
         )
 
 
     # -----------------------------------------------------
-    # Threatening language
+    # Threat and pressure analysis
     # -----------------------------------------------------
 
     threat_matches = find_matches(
         text,
-        THREAT_WORDS
+        THREAT_PHRASES
     )
 
+    if threat_matches:
 
-    for word in threat_matches:
-
-        score += 6
+        score += 10
 
         findings.append(
-            f"Threatening language detected: "
-            f"'{word}'."
+            "Threatening or account-pressure "
+            "language detected."
         )
 
 
     # -----------------------------------------------------
-    # Impersonation language
+    # Credential request analysis
     # -----------------------------------------------------
 
-    impersonation_matches = find_matches(
+    credential_matches = find_matches(
         text,
-        IMPERSONATION_WORDS
+        CREDENTIAL_PHRASES
     )
 
+    if credential_matches:
 
-    for word in impersonation_matches:
-
-        score += 4
+        score += 20
 
         findings.append(
-            f"Possible impersonation indicator: "
-            f"'{word}'."
+            "Possible request for login credentials "
+            "or authentication information detected."
         )
 
 
     # -----------------------------------------------------
-    # Reward / prize language
+    # Sensitive information analysis
+    # -----------------------------------------------------
+
+    sensitive_matches = find_matches(
+        text,
+        SENSITIVE_INFORMATION_PHRASES
+    )
+
+    if sensitive_matches:
+
+        score += 15
+
+        findings.append(
+            "Possible request for sensitive "
+            "financial or personal information detected."
+        )
+
+
+    # -----------------------------------------------------
+    # Reward or prize scam analysis
     # -----------------------------------------------------
 
     reward_matches = find_matches(
         text,
-        REWARD_WORDS
+        REWARD_PHRASES
     )
 
+    if reward_matches:
 
-    for word in reward_matches:
-
-        score += 5
+        score += 12
 
         findings.append(
-            f"Prize or reward language detected: "
-            f"'{word}'."
+            "Prize, reward, or unexpected winnings "
+            "language detected."
         )
 
 
@@ -951,48 +936,57 @@ def analyze_email_body(content):
     # URLs inside email
     # -----------------------------------------------------
 
-    urls = extract_urls(
-        content
-    )
-
+    urls = extract_urls(content)
 
     if urls:
 
-        url_score, url_findings = analyze_urls(
-            urls
-        )
+        url_score, url_findings = analyze_urls(urls)
 
-        score += url_score
+        # URLs contribute, but do not overwhelm
+        score += min(url_score, 35)
 
-        findings.extend(
-            url_findings
-        )
+        findings.extend(url_findings)
 
 
     # -----------------------------------------------------
-    # Repeated suspicious phrases
+    # Strong phishing combinations
     # -----------------------------------------------------
 
-    for phrase in SUSPICIOUS_PHRASES:
+    if urgency_matches and credential_matches:
 
-        occurrences = text.count(
-            phrase.lower()
+        score += 12
+
+        findings.append(
+            "High-risk combination detected: urgency "
+            "combined with a request for credentials."
         )
 
 
-        if occurrences >= 2:
+    if threat_matches and credential_matches:
 
-            score += 8
+        score += 12
 
-            findings.append(
-                f"Repeated suspicious phrase "
-                f"detected: '{phrase}'."
-            )
+        findings.append(
+            "High-risk combination detected: account "
+            "pressure combined with a credential request."
+        )
 
+
+    if reward_matches and sensitive_matches:
+
+        score += 10
+
+        findings.append(
+            "High-risk combination detected: reward "
+            "claim combined with a request for sensitive information."
+        )
+
+
+    # Prevent keyword accumulation from reaching
+    # unrealistic scores
+    score = min(score, 80)
 
     return score, findings
-
-
 # =========================================================
 # RISK CLASSIFICATION
 # =========================================================
@@ -1001,10 +995,7 @@ def classify_risk(score):
 
     score = max(
         0,
-        min(
-            100,
-            int(score)
-        )
+        min(100, int(score))
     )
 
 
@@ -1013,13 +1004,10 @@ def classify_risk(score):
         return (
             "Critical Risk",
             "🚨",
-            "This content contains multiple "
-            "strong indicators associated with "
-            "phishing or malicious activity.",
-            "Do not click links, open attachments, "
-            "reply to the sender, or provide "
-            "personal information. Report the "
-            "content to your security team."
+            "Multiple strong phishing indicators were detected.",
+            "Do not click links, open attachments, reply to the sender, "
+            "or provide personal information. Report the content "
+            "through a trusted security channel."
         )
 
 
@@ -1028,11 +1016,10 @@ def classify_risk(score):
         return (
             "High Risk",
             "🔴",
-            "Several suspicious indicators were "
-            "detected.",
-            "Treat this content as potentially "
-            "malicious. Verify the sender through "
-            "an independent trusted channel."
+            "Several strong suspicious indicators were detected.",
+            "Treat this content as potentially malicious. Do not interact "
+            "with links or provide sensitive information until the sender "
+            "and destination have been independently verified."
         )
 
 
@@ -1041,64 +1028,31 @@ def classify_risk(score):
         return (
             "Medium Risk",
             "🟠",
-            "Some suspicious indicators were "
-            "detected.",
-            "Proceed carefully and verify the "
-            "source before interacting with "
-            "links or providing information."
+            "Some suspicious indicators were detected.",
+            "Proceed carefully. Verify the sender and destination through "
+            "an independent and trusted channel before taking action."
         )
 
 
-    if score >= 20:
+    if score >= 15:
 
         return (
             "Low Risk",
             "🟡",
-            "A small number of suspicious "
-            "indicators were detected.",
-            "Continue to exercise normal security "
-            "caution."
+            "A small number of suspicious indicators were detected.",
+            "No immediate strong phishing pattern was identified, but you "
+            "should still use normal security caution."
         )
 
 
     return (
         "Very Low Risk",
         "🟢",
-        "Very few suspicious indicators were "
-        "detected.",
-        "No obvious phishing indicators were "
-        "identified, but automated analysis "
-        "cannot guarantee that content is safe."
+        "No major phishing indicators were detected.",
+        "The content appears to have a low level of suspicious activity. "
+        "However, automated analysis cannot guarantee that any content "
+        "is completely safe."
     )
-
-
-# =========================================================
-# REMOVE DUPLICATE FINDINGS
-# =========================================================
-
-def remove_duplicate_findings(
-    findings
-):
-
-    unique_findings = []
-
-    seen = set()
-
-
-    for finding in findings:
-
-        if finding not in seen:
-
-            unique_findings.append(
-                finding
-            )
-
-            seen.add(
-                finding
-            )
-
-
-    return unique_findings
 
 
 # =========================================================
@@ -1160,7 +1114,6 @@ def save_scan(
 
     connection.close()
 
-
     return scan_id
 
 
@@ -1191,10 +1144,7 @@ def analyze():
     )
 
 
-    if not isinstance(
-        data,
-        dict
-    ):
+    if not isinstance(data, dict):
 
         return jsonify({
             "message":
@@ -1267,9 +1217,7 @@ def analyze():
 
     if analysis_type == "url":
 
-        urls = extract_urls(
-            content
-        )
+        urls = extract_urls(content)
 
 
         if not urls:
@@ -1331,15 +1279,13 @@ def analyze():
         0,
         min(
             100,
-            score
+            int(score)
         )
     )
 
 
     status, icon, message, recommendation = (
-        classify_risk(
-            score
-        )
+        classify_risk(score)
     )
 
 
@@ -1445,22 +1391,18 @@ def history():
         })
 
 
-    return jsonify(
-        results
-    )
+    return jsonify(results)
 
 
 # =========================================================
-# INDIVIDUAL SCAN
+# INDIVIDUAL SCAN DETAILS
 # =========================================================
 
 @app.route(
     "/history/<int:scan_id>",
     methods=["GET"]
 )
-def scan_details(
-    scan_id
-):
+def scan_details(scan_id):
 
     connection = get_db_connection()
 
@@ -1493,8 +1435,7 @@ def scan_details(
 
         findings = [
             item
-            for item in
-            row["findings"].split("\n")
+            for item in row["findings"].split("\n")
             if item.strip()
         ]
 
@@ -1502,28 +1443,20 @@ def scan_details(
     status = row["status"]
 
 
-    icon = "🔎"
+    icon_map = {
+
+        "Critical Risk": "🚨",
+        "High Risk": "🔴",
+        "Medium Risk": "🟠",
+        "Low Risk": "🟡",
+        "Very Low Risk": "🟢"
+    }
 
 
-    if status == "Critical Risk":
-
-        icon = "🚨"
-
-    elif status == "High Risk":
-
-        icon = "🔴"
-
-    elif status == "Medium Risk":
-
-        icon = "🟠"
-
-    elif status == "Low Risk":
-
-        icon = "🟡"
-
-    elif status == "Very Low Risk":
-
-        icon = "🟢"
+    icon = icon_map.get(
+        status,
+        "🔎"
+    )
 
 
     return jsonify({
@@ -1608,6 +1541,15 @@ def statistics():
     ).fetchone()[0]
 
 
+    medium_risk = connection.execute(
+        """
+        SELECT COUNT(*)
+        FROM scans
+        WHERE status = 'Medium Risk'
+        """
+    ).fetchone()[0]
+
+
     low_risk = connection.execute(
         """
         SELECT COUNT(*)
@@ -1641,11 +1583,14 @@ def statistics():
         "total_scans":
             total,
 
+        "critical_risk":
+            critical_risk,
+
         "high_risk":
             high_risk,
 
-        "critical_risk":
-            critical_risk,
+        "medium_risk":
+            medium_risk,
 
         "low_risk":
             low_risk,
@@ -1656,6 +1601,7 @@ def statistics():
                 1
             )
     })
+
 
 # =========================================================
 # HEALTH CHECK
@@ -1671,13 +1617,12 @@ def health_check():
         "status": "healthy"
     })
 
+
 # =========================================================
 # REQUEST SIZE ERROR
 # =========================================================
 
-@app.errorhandler(
-    413
-)
+@app.errorhandler(413)
 def request_too_large(error):
 
     return jsonify({
@@ -1693,9 +1638,7 @@ def request_too_large(error):
 # GENERAL ERROR HANDLER
 # =========================================================
 
-@app.errorhandler(
-    500
-)
+@app.errorhandler(500)
 def internal_server_error(error):
 
     app.logger.error(

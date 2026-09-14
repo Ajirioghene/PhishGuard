@@ -1,3 +1,8 @@
+
+#notification.error {
+    background: #991b1b;
+}
+
 /* =========================================================
    PHISHGUARD
    RESPONSIVE SECURITY DASHBOARD
@@ -784,11 +789,6 @@ button:disabled {
 }
 
 
-#notification.error {
-    background: #991b1b;
-}
-
-
 #notification.success {
     background: #166534;
 }
@@ -1140,3 +1140,286 @@ select:focus-visible {
 /* =========================================================
    END OF PHISHGUARD CSS
    ========================================================= */
+
+/* =========================================================
+   PHISHGUARD HTML CLASS FIXES
+   Matches the current index.html structure
+   ========================================================= */
+
+.site-header {
+    width: 100%;
+    background: #ffffff;
+    border-bottom: 1px solid #e3e8ef;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-container {
+    width: min(1200px, 92%);
+    min-height: 72px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.main-nav a {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #526078;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.main-nav a:hover {
+    color: #2563eb;
+}
+
+.main-container {
+    width: min(1200px, 92%);
+    margin: 0 auto;
+    padding: 48px 0 70px;
+}
+
+.hero-content {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.hero-badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #2563eb;
+}
+
+.analyzer-section,
+.dashboard-section,
+.history-section {
+    margin-bottom: 45px;
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading > span {
+    display: block;
+    margin-bottom: 7px;
+    color: #2563eb;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.section-heading h2 {
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #64748b;
+}
+
+.analyzer-card {
+    background: #ffffff;
+    border: 1px solid #e3e8ef;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow:
+        0 10px 35px
+        rgba(15, 23, 42, 0.07);
+}
+
+.email-fields,
+.url-fields {
+    margin-bottom: 20px;
+}
+
+.content-input {
+    min-height: 220px;
+}
+
+.analyze-button {
+    display: inline-block;
+    width: 100%;
+    margin-top: 5px;
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow:
+        0 6px 16px
+        rgba(37, 99, 235, 0.20);
+}
+
+.analyze-button:hover {
+    background: #1d4ed8;
+}
+
+.result-container {
+    margin-top: 25px;
+}
+
+.stat-label {
+    display: block;
+    color: #64748b;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.stat-icon {
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.site-footer {
+    width: 100%;
+    background: #172033;
+    color: #cbd5e1;
+    padding: 30px 20px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.footer-warning {
+    margin-top: 5px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+}
+
+
+/* =========================================================
+   MOBILE FIXES
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .site-header {
+        position: relative;
+    }
+
+    .header-container {
+        width: 94%;
+        min-height: auto;
+        padding: 15px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .main-nav {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .main-nav a {
+        font-size: 0.85rem;
+        padding: 6px 8px;
+    }
+
+    .main-container {
+        width: 94%;
+        padding: 35px 0 50px;
+        margin: 0 auto;
+    }
+
+    .hero-content {
+        width: 100%;
+        margin-bottom: 35px;
+    }
+
+    .analyzer-section,
+    .dashboard-section,
+    .history-section {
+        width: 100%;
+        margin-bottom: 40px;
+    }
+
+    .section-heading {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .analyzer-card {
+        width: 100%;
+        padding: 20px;
+        margin: 0;
+        border-radius: 16px;
+    }
+
+    .content-input {
+        width: 100%;
+        min-height: 190px;
+    }
+
+    .stats-grid {
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        min-width: 0;
+    }
+
+    .history-list {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .history-item {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .site-footer {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 420px) {
+
+    .header-container {
+        padding: 12px 0;
+    }
+
+    .main-container {
+        width: 92%;
+        padding-top: 28px;
+    }
+
+    .main-nav {
+        gap: 4px;
+    }
+
+    .main-nav a {
+        font-size: 0.78rem;
+        padding: 5px 6px;
+    }
+
+    .analyzer-card {
+        padding: 16px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .content-input {
+        min-height: 170px;
+    }
+}
